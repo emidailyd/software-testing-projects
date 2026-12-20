@@ -1,0 +1,34 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="LabTestSuite" verbose="1">
+
+    <test name="Exercise 2.1 - Ecommerce Workflow">
+        <classes>
+            <class name="EcommerceWorkflowTest"/>
+        </classes>
+    </test>
+
+    <test name="Exercise 2.2 - Web Tables Pagination">
+        <classes>
+            <class name="WebTablesPaginationTest"/>
+        </classes>
+    </test>
+
+    <test name="Exercise 3.1 - Progress Bar">
+        <classes>
+            <class name="ProgressBarTest"/>
+        </classes>
+    </test>
+
+    <test name="Exercise 3.2 - Dynamic Properties">
+        <classes>
+            <class name="DynamicPropertiesTest"/>
+        </classes>
+    </test>
+
+    <test name="Exercise 4.1 - Data Driven">
+        <classes>
+            <class name="EcommerceWorkflowDataDrivenTest"/>
+        </classes>
+    </test>
+
+</suite>

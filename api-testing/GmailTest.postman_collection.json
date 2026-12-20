@@ -1,0 +1,392 @@
+{
+  "info": {
+    "_postman_id": "a69e0725-e772-4d01-a945-60a4fc007510",
+    "name": "Gmail API Test",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38439363"
+  },
+  "item": [
+    {
+      "name": "1 - Send Email",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const subject = pm.environment.get(\"email_subject\");\r",
+              "const userEmail = pm.environment.get(\"user_email\");\r",
+              "\r",
+              "const message = [\r",
+              "    `From: ${userEmail}`,\r",
+              "    `To: ${userEmail}`,\r",
+              "    `Subject: ${subject}`,\r",
+              "    ``,\r",
+              "    `This is an automated test email.`\r",
+              "].join(\"\\r\\n\");\r",
+              "\r",
+              "// Node.js compatible encoding\r",
+              "const encoded = Buffer.from(message)\r",
+              "    .toString(\"base64\")\r",
+              "    .replace(/\\+/g, '-')\r",
+              "    .replace(/\\//g, '_')\r",
+              "    .replace(/=+$/, '');\r",
+              "\r",
+              "pm.environment.set(\"raw_email\", encoded);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// check 1 - email was sent successfully\r",
+              "pm.test(\"Status is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// check 2 - response contains a message ID\r",
+              "pm.test(\"Response has message ID\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json).to.have.property(\"id\");\r",
+              "    pm.expect(json.id).to.be.a(\"string\").and.not.empty;\r",
+              "});\r",
+              "\r",
+              "// save message ID and thread ID to environment\r",
+              "const json = pm.response.json();\r",
+              "pm.environment.set(\"message_id\", json.id);\r",
+              "pm.environment.set(\"thread_id\", json.threadId);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"raw\": \"{{raw_email}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+          "protocol": "https",
+          "host": [
+            "gmail",
+            "googleapis",
+            "com"
+          ],
+          "path": [
+            "gmail",
+            "v1",
+            "users",
+            "me",
+            "messages",
+            "send"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2 - Create Label",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// check 1 - label created successfully\r",
+              "pm.test(\"Status is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// check 2 - label has the correct name\r",
+              "pm.test(\"Label name matches\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.name).to.eql(pm.environment.get(\"label_name\"));\r",
+              "});\r",
+              "\r",
+              "// save label ID\r",
+              "const json = pm.response.json();\r",
+              "pm.environment.set(\"label_id\", json.id);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"{{label_name}}\",\r\n  \"labelListVisibility\": \"labelShow\",\r\n  \"messageListVisibility\": \"show\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://gmail.googleapis.com/gmail/v1/users/me/labels",
+          "protocol": "https",
+          "host": [
+            "gmail",
+            "googleapis",
+            "com"
+          ],
+          "path": [
+            "gmail",
+            "v1",
+            "users",
+            "me",
+            "labels"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3 - Add Label to Email",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// local variable\r",
+              "const expectedLabelId = pm.environment.get(\"label_id\");\r",
+              "\r",
+              "// check 1 - request succeeded\r",
+              "pm.test(\"Status is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// check 2 - label ID is present on the message\r",
+              "pm.test(\"Label was added to message\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.labelIds).to.include(expectedLabelId);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"addLabelIds\": [\"{{label_id}}\"]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages/{{message_id}}/modify",
+          "protocol": "https",
+          "host": [
+            "gmail",
+            "googleapis",
+            "com"
+          ],
+          "path": [
+            "gmail",
+            "v1",
+            "users",
+            "me",
+            "messages",
+            "{{message_id}}",
+            "modify"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4 - Get Emails by Label",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// check 1 - request succeeded\r",
+              "pm.test(\"Status is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// check 2 - at least one message is returned with this label\r",
+              "pm.test(\"At least one message found with label\", function () {\r",
+              "    const json = pm.response.json();\r",
+              "    pm.expect(json.messages).to.be.an(\"array\").and.have.length.above(0);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages?labelIds={{label_id}}",
+          "protocol": "https",
+          "host": [
+            "gmail",
+            "googleapis",
+            "com"
+          ],
+          "path": [
+            "gmail",
+            "v1",
+            "users",
+            "me",
+            "messages"
+          ],
+          "query": [
+            {
+              "key": "labelIds",
+              "value": "{{label_id}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5 - Delete Label",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// verify label was deleted (204 No Content)\r",
+              "pm.test(\"Label deleted successfully\", function () {\r",
+              "    pm.response.to.have.status(204);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "https://gmail.googleapis.com/gmail/v1/users/me/labels/{{label_id}}",
+          "protocol": "https",
+          "host": [
+            "gmail",
+            "googleapis",
+            "com"
+          ],
+          "path": [
+            "gmail",
+            "v1",
+            "users",
+            "me",
+            "labels",
+            "{{label_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6 - Trash Email",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Email trashed successfully\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://gmail.googleapis.com/gmail/v1/users/me/messages/{{message_id}}/trash",
+          "protocol": "https",
+          "host": [
+            "gmail",
+            "googleapis",
+            "com"
+          ],
+          "path": [
+            "gmail",
+            "v1",
+            "users",
+            "me",
+            "messages",
+            "{{message_id}}",
+            "trash"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "// generate unique label name and subject\r",
+          "const now = new Date();\r",
+          "const timestamp = now.toISOString().slice(0, 16).replace('T', ' ');\r",
+          "pm.environment.set(\"label_name\", `TestLabel ${timestamp}`);\r",
+          "pm.environment.set(\"email_subject\", `Test Email ${timestamp}`);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

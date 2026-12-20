@@ -1,0 +1,39 @@
+{
+  "email": "your-demo-account@example.com",
+  "password": "YOUR_DEMO_PASSWORD",
+  "priceMin": 500,
+  "priceMax": 900,
+  "updateQuantity": 2,
+  "addresses": [
+    {
+      "firstName": "Test",
+      "lastName": "User 1",
+      "email": "qa1@example.com",
+      "country": "Lithuania",
+      "city": "Vilnius",
+      "address1": "Test Street 1",
+      "zip": "01100",
+      "phone": "37060000000"
+    },
+    {
+      "firstName": "Test",
+      "lastName": "User 2",
+      "email": "qa2@example.com",
+      "country": "Lithuania",
+      "city": "Vilnius",
+      "address1": "Test Street 2",
+      "zip": "01100",
+      "phone": "37060000000"
+    },
+    {
+      "firstName": "Test",
+      "lastName": "User 3",
+      "email": "qa3@example.com",
+      "country": "Lithuania",
+      "city": "Vilnius",
+      "address1": "Test Street 3",
+      "zip": "01100",
+      "phone": "37060000000"
+    }
+  ]
+}
